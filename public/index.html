@@ -36,8 +36,8 @@
     border-radius:20px; padding:34px 30px 28px;
     box-shadow:0 24px 70px rgba(27,25,23,.09);
   }
-  .brand{display:flex;align-items:baseline;gap:10px;margin-bottom:4px}
-  .brand h1{font-size:30px;margin:0;letter-spacing:.08em}
+  .brand{display:flex;align-items:baseline;gap:10px;margin-bottom:4px;white-space:nowrap}
+  .brand h1{font-size:30px;margin:0;letter-spacing:.08em;white-space:nowrap}
   .brand .dot{color:var(--cinnabar);font-size:22px}
   .brand .en{font-size:11px;letter-spacing:.28em;color:var(--ink3);text-transform:uppercase}
   .login .sub{font-size:13px;color:var(--ink3);margin:6px 0 26px}
@@ -128,6 +128,7 @@
   }
   .empty b{display:block;color:var(--ink2);font-size:15px;margin-bottom:6px;letter-spacing:.03em}
 
+  @media (max-width:420px){ .brand h1{font-size:24px;} .brand .en{font-size:9px;letter-spacing:.16em;} }
   @media (max-width:640px){
     .wrap{padding:0 14px 40px}
     .top{padding:18px 0 14px}
@@ -313,4 +314,5 @@ $('#logout').onclick = async () => {
 </script>
 </body>
 </html>
+
 
