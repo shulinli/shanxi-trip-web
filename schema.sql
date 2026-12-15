@@ -28,3 +28,17 @@ CREATE TABLE IF NOT EXISTS trips (
   updated_at INTEGER NOT NULL
 );
 CREATE INDEX IF NOT EXISTS idx_trips_user ON trips(user_id);
+
+/* 成员：owner 创建行程自动写入；editor 可编辑；viewer 只读 */
+CREATE TABLE IF NOT EXISTS trip_members (
+  trip_id   TEXT NOT NULL,
+  user_id   TEXT NOT NULL,
+  role      TEXT NOT NULL CHECK (role IN ('owner','editor','viewer')),
+  added_at  INTEGER NOT NULL,
+  PRIMARY KEY (trip_id, user_id)
+);
+CREATE INDEX IF NOT EXISTS idx_members_user ON trip_members(user_id);
+
+/* 老数据补 owner 关系 */
+INSERT OR IGNORE INTO trip_members (trip_id, user_id, role, added_at)
+SELECT id, user_id, 'owner', created_at FROM trips;

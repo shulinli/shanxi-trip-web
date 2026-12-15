@@ -1,4 +1,4 @@
-{
+﻿{
   "name": "shanxi-trip-web",
   "main": "src/worker.js",
   "compatibility_date": "2026-01-01",
@@ -11,8 +11,9 @@
     {
       "binding": "DB",
       "database_name": "trip-db",
-      "database_id": "00000000-0000-0000-0000-000000000000"
+      "database_id": "a0094db9-4a45-46e0-bdeb-581ee8518457"
     }
   ],
   "observability": { "enabled": true }
 }
+

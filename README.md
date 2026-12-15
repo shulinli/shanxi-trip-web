@@ -6,7 +6,7 @@
 
 - **运行时**：Cloudflare Workers（Static Assets + API）
 - **数据库**：Cloudflare D1（SQLite）
-- **认证**：自建邮箱 + 密码，PBKDF2-SHA256，HttpOnly Cookie 会话
+- **认证**：自建邮箱 + 密码，PBKDF2-SHA256，HttpOnly Cookie 会话；注册已关闭，账号由归属人分配
 - **前端**：原生 JS + Leaflet + 高德瓦片，无构建步骤
 
 ## 目录
@@ -47,7 +47,7 @@ node node_modules/wrangler/bin/wrangler.js deploy
 
 | 方法 | 路径 | 说明 |
 |---|---|---|
-| POST | /api/auth/register | 注册并登录 |
+| POST | /api/auth/register | 已关闭（返回 403） |
 | POST | /api/auth/login | 登录 |
 | POST | /api/auth/logout | 退出 |
 | GET | /api/auth/me | 当前用户 |
@@ -61,3 +61,21 @@ node node_modules/wrangler/bin/wrangler.js deploy
 
 `trips.data` 存整份 JSON（meta / days / items / budget / checklist / tips），
 `version` 做乐观锁：两人同时改，后提交的会拿到 409 提示刷新。
+
+## 成员共享规则
+
+| 角色 | 能做什么 |
+|---|---|
+| owner 归属人 | 一切：编辑、分配成员、改角色、移除成员、删除行程 |
+| editor 可编辑 | 查看 + 修改行程内容，不能管理成员 |
+| viewer 只读 | 只能查看，不能保存 |
+
+- 新建行程的人自动成为 owner
+- owner 在行程页点「成员」按邮箱添加成员；如果对方没有账号，填一个初始密码即可同时建号
+- 成员可自行退出；owner 不能退出
+- 只有 owner 能删除行程
+- 保存带 version 乐观锁，冲突返回 409 并提示刷新
+
+## 内定账号
+
+见 seed.sql（部署时用 wrangler d1 execute trip-db --remote --file=seed.sql 写入）

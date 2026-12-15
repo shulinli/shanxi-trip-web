@@ -1,0 +1,160 @@
+<script>
+  window.__tripId = new URLSearchParams(location.search).get('id') || '';
+  window.__savedVersion = 0;
+  window.__role = 'viewer';
+  window.__members = [];
+  window.__meId = '';
+  window.__ownerId = '';
+  const ROLE_CN = { owner: '归属人', editor: '可编辑', viewer: '只读' };
+
+  function flash(msg) {
+    let el = document.getElementById('saveToast');
+    if (!el) {
+      el = document.createElement('div');
+      el.id = 'saveToast';
+      el.style.cssText = 'position:fixed;left:50%;bottom:28px;transform:translateX(-50%);background:#1b1917;color:#f7f2e7;padding:8px 16px;border-radius:999px;font-size:12px;z-index:5000;opacity:0;transition:.2s;pointer-events:none';
+      document.body.appendChild(el);
+    }
+    el.textContent = msg;
+    el.style.opacity = '1';
+    clearTimeout(el._t);
+    el._t = setTimeout(() => { el.style.opacity = '0'; }, 1800);
+  }
+
+  window.__tripSave = async function (data) {
+    if (window.__role === 'viewer') { flash('你是只读成员，不能修改'); return; }
+    const res = await fetch('/api/trips/' + encodeURIComponent(window.__tripId), {
+      method: 'PUT',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ data: data, version: window.__savedVersion })
+    });
+    if (res.status === 401) { location.href = '/'; return; }
+    const out = await res.json().catch(() => ({}));
+    if (res.status === 409) { flash('对方刚改过，请刷新后再保存'); return; }
+    if (!res.ok) { flash(out.error || '保存失败'); return; }
+    window.__savedVersion = out.version || window.__savedVersion;
+    flash('已保存');
+  };
+
+  const esc = (s) => String(s == null ? '' : s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  function mmMsg(text) { document.getElementById('mmMsg').textContent = text || ''; }
+
+  function renderMembers() {
+    const meId = window.__meId;
+    const isOwner = window.__role === 'owner';
+    const list = document.getElementById('mmList');
+    list.innerHTML = window.__members.map((m) => {
+      const tag = ROLE_CN[m.role] || m.role;
+      const control = isOwner && m.role !== 'owner'
+        ? `<select data-role="${m.id}"><option value="editor"${m.role === 'editor' ? ' selected' : ''}>可编辑</option><option value="viewer"${m.role === 'viewer' ? ' selected' : ''}>只读</option></select>
+           <button class="mm__rm" data-rm="${m.id}" type="button">移除</button>`
+        : (m.id === meId && m.role !== 'owner' ? `<button class="mm__rm" data-rm="${m.id}" type="button">退出</button>` : `<span class="tripbar__role">${tag}</span>`);
+      return `<div class="mm__item">
+        <span class="mm__who"><b>${esc(m.name || m.email)}</b><span>${esc(m.email)}${m.id === meId ? ' · 我' : ''}</span></span>
+        ${control}
+      </div>`;
+    }).join('') || '<p class="mm__hint">还没有其他成员。</p>';
+
+    list.querySelectorAll('[data-rm]').forEach((b) => b.addEventListener('click', async () => {
+      const uid = b.dataset.rm;
+      if (!confirm(uid === meId ? '确认退出这个行程？' : '移除这个成员？')) return;
+      const r = await fetch(`/api/trips/${encodeURIComponent(window.__tripId)}/members/${encodeURIComponent(uid)}`, { method: 'DELETE' });
+      const out = await r.json().catch(() => ({}));
+      if (!r.ok) { mmMsg(out.error || '操作失败'); return; }
+      if (uid === meId) { location.href = '/'; return; }
+      await loadMembers();
+    }));
+
+    list.querySelectorAll('[data-role]').forEach((sel) => sel.addEventListener('change', async () => {
+      const r = await fetch(`/api/trips/${encodeURIComponent(window.__tripId)}/members/${encodeURIComponent(sel.dataset.role)}`, {
+        method: 'PATCH', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ role: sel.value })
+      });
+      const out = await r.json().catch(() => ({}));
+      if (!r.ok) { mmMsg(out.error || '修改失败'); sel.value = sel.value === 'editor' ? 'viewer' : 'editor'; return; }
+      await loadMembers();
+    }));
+
+    document.getElementById('mmInvite').hidden = !isOwner;
+  }
+
+  async function loadMembers() {
+    const r = await fetch('/api/trips/' + encodeURIComponent(window.__tripId) + '/members');
+    if (!r.ok) return;
+    const out = await r.json();
+    window.__members = out.members || [];
+    renderMembers();
+  }
+
+  function bindMembers() {
+    document.getElementById('tbMembers').addEventListener('click', async () => {
+      document.getElementById('memberModal').hidden = false;
+      mmMsg('');
+      await loadMembers();
+    });
+    document.getElementById('mmClose').addEventListener('click', () => { document.getElementById('memberModal').hidden = true; });
+    document.getElementById('memberModal').addEventListener('click', (e) => {
+      if (e.target.id === 'memberModal') e.target.hidden = true;
+    });
+    document.getElementById('mmInvite').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      mmMsg('');
+      const email = document.getElementById('mmEmail').value.trim();
+      const role = document.getElementById('mmRole').value;
+      const name = document.getElementById('mmName').value.trim();
+      const password = document.getElementById('mmPass').value;
+      if (!email) { mmMsg('请填写邮箱'); return; }
+      const r = await fetch('/api/trips/' + encodeURIComponent(window.__tripId) + '/members', {
+        method: 'POST', headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ email, role, name, password })
+      });
+      const out = await r.json().catch(() => ({}));
+      if (!r.ok) { mmMsg(out.error || '添加失败'); return; }
+      mmMsg(out.created ? `已创建账号 ${email}（初始密码就是刚才填的那个），并加入行程。` : `已把 ${email} 加入行程。`);
+      document.getElementById('mmEmail').value = '';
+      document.getElementById('mmName').value = '';
+      document.getElementById('mmPass').value = '';
+      await loadMembers();
+    });
+  }
+
+  function startApp() {
+    const s = document.createElement('script');
+    s.src = 'route.js';
+    s.onload = function () {
+      const m = document.createElement('script'); m.src = 'map.js'; m.onload = function () {
+        const a = document.createElement('script'); a.src = 'app.js'; a.onload = function () {
+          const t = document.createElement('script'); t.src = 'table.js'; document.body.appendChild(t);
+        }; document.body.appendChild(a);
+      }; document.body.appendChild(m);
+    };
+    document.body.appendChild(s);
+  }
+
+  (async function () {
+    const meRes = await fetch('/api/auth/me');
+    if (!meRes.ok) { location.href = '/'; return; }
+    const meOut = await meRes.json();
+    window.__meId = meOut.user.id;
+
+    const res = await fetch('/api/trips/' + encodeURIComponent(window.__tripId));
+    if (!res.ok) { location.href = '/'; return; }
+    const out = await res.json();
+    const t = out.trip;
+    window.__savedVersion = t.version || 1;
+    window.__role = t.role || 'viewer';
+    window.__ownerId = t.owner_id || '';
+    window.__members = t.members || [];
+    window.TRIP = t.data;
+
+    const title = (t.data && t.data.meta && t.data.meta.title) || t.title || '行程';
+    document.title = title + ' · 行程集';
+    document.getElementById('tbTitle').textContent = title;
+    const roleEl = document.getElementById('tbRole');
+    roleEl.textContent = ROLE_CN[window.__role] || window.__role;
+    roleEl.classList.add('is-' + window.__role);
+    if (window.__role === 'viewer') document.body.classList.add('readonly');
+
+    bindMembers();
+    startApp();
+  })();
+</script>
