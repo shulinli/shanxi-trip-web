@@ -79,3 +79,12 @@ node node_modules/wrangler/bin/wrangler.js deploy
 ## 内定账号
 
 见 seed.sql（部署时用 wrangler d1 execute trip-db --remote --file=seed.sql 写入）
+
+## 编辑体验
+
+行程页右上角「编辑」进入编辑模式：
+
+- 每个地点出现 ↑ ↓ 编辑 删 操作，每天底部「＋ 添加地点」
+- 点「编辑」打开弹层，改时间、标题、类型、说明、票价等字段
+- 地点不用手填经纬度：「地图选点」打开地图，搜索地点或直接在地图上点一下即可
+- 地点搜索使用 OpenStreetMap Nominatim（公开接口，有频率限制，适合个人使用）
