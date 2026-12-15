@@ -1,4 +1,4 @@
-/**
+﻿/**
  * 行程管理后端：用户 / 会话 / 行程 / 成员共享
  * Cloudflare Workers（Static Assets + D1）
  */
@@ -174,6 +174,43 @@ async function handleApi(request, env) {
   const user = await currentUser(request, env);
   if (!user) return json({ error: '未登录' }, 401);
 
+  /* ---- 地点搜索（高德 Web 服务，服务端代理，key 不进前端） ---- */
+  if (method === 'GET' && path === '/api/place/search') {
+    const q = (url.searchParams.get('q') || '').trim();
+    if (!q) return json({ results: [] });
+    if (!env.AMAP_KEY) return json({ error: 'AMAP_KEY 未配置' }, 500);
+    const res = await fetch(
+      'https://restapi.amap.com/v3/place/text?key=' + encodeURIComponent(env.AMAP_KEY) +
+      '&keywords=' + encodeURIComponent(q) + '&offset=8&page=1&extensions=base'
+    );
+    const data = await res.json().catch(() => ({}));
+    const pois = Array.isArray(data.pois) ? data.pois : [];
+    const results = pois.map((p) => {
+      const loc = String(p.location || '').split(',');
+      return {
+        name: p.name || '',
+        address: [p.pname, p.cityname, p.adname, p.address].filter(Boolean).join(' '),
+        lng: Number(loc[0]), lat: Number(loc[1]),
+        type: p.type || ''
+      };
+    }).filter((r) => isFinite(r.lng) && isFinite(r.lat));
+    return json({ results, status: data.status, info: data.info });
+  }
+
+  /* ---- 地图点选后取附近地名 ---- */
+  if (method === 'GET' && path === '/api/place/near') {
+    const lng = url.searchParams.get('lng');
+    const lat = url.searchParams.get('lat');
+    if (!lng || !lat) return json({ name: '' });
+    if (!env.AMAP_KEY) return json({ name: '' });
+    const res = await fetch(
+      'https://restapi.amap.com/v3/place/around?key=' + encodeURIComponent(env.AMAP_KEY) +
+      '&location=' + encodeURIComponent(lng + ',' + lat) + '&radius=500&offset=1&page=1&extensions=base'
+    );
+    const data = await res.json().catch(() => ({}));
+    const p = (data.pois || [])[0];
+    return json({ name: p ? p.name : '', address: p ? [p.pname, p.cityname, p.adname].filter(Boolean).join(' ') : '' });
+  }
   /* ---- 行程列表（我建的 + 分享给我的） ---- */
   if (method === 'GET' && path === '/api/trips') {
     const { results } = await env.DB.prepare(
@@ -347,3 +384,4 @@ export default {
     return env.ASSETS.fetch(request);
   }
 };
+

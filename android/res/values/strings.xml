@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">行程集</string>
+    <string name="splash_sub">旅行计划 · 随时修改</string>
+    <string name="offline_title">网络不太顺畅</string>
+    <string name="offline_sub">检查一下网络，然后重试</string>
+    <string name="retry">重新加载</string>
+</resources>

@@ -1,4 +1,4 @@
-/* =========================================================================
+﻿/* =========================================================================
  * 编辑模式：弹层改字段 + 地图选点，不再让用户碰经纬度
  * 依赖 window.TripApp（app.js）与 L（Leaflet）
  * ========================================================================= */
@@ -249,7 +249,17 @@
       pickMap.setView([lat, lng], Math.max(pickMap.getZoom(), 13));
     };
 
-    pickMap.on('click', (e) => setMarker(e.latlng.lat, e.latlng.lng, ''));
+    pickMap.on('click', async (e) => {
+      setMarker(e.latlng.lat, e.latlng.lng, '');
+      try {
+        const res = await fetch('/api/place/near?lng=' + e.latlng.lng + '&lat=' + e.latlng.lat);
+        const out = await res.json().catch(() => ({}));
+        if (out.name) {
+          picked.name = out.name;
+          wrap.querySelector('#pkCoord').textContent = '已选：' + e.latlng.lat.toFixed(5) + ', ' + e.latlng.lng.toFixed(5) + ' · ' + out.name;
+        }
+      } catch (err) { /* 取不到名字就算了 */ }
+    });
     if (picked) setMarker(picked.lat, picked.lng, picked.name);
 
     const doSearch = async () => {
@@ -259,15 +269,17 @@
       list.hidden = false;
       list.innerHTML = '<li>搜索中…</li>';
       try {
-        const r = await fetch('https://nominatim.openstreetmap.org/search?format=json&limit=6&accept-language=zh-CN&q=' + encodeURIComponent(q), { headers: { 'accept': 'application/json' } });
-        const arr = await r.json();
+        const r = await fetch('/api/place/search?q=' + encodeURIComponent(q));
+        const out = await r.json().catch(() => ({}));
+        if (r.status === 401) { list.innerHTML = '<li>登录已过期，请刷新页面</li>'; return; }
+        const arr = out.results || [];
         if (!arr.length) { list.innerHTML = '<li>没搜到，直接在地图上点选吧</li>'; return; }
         list.innerHTML = arr.map((x, i) =>
-          '<li data-i="' + i + '"><b>' + esc(x.display_name.split(',')[0]) + '</b><span>' + esc(x.display_name.slice(0, 60)) + '</span></li>'
+          '<li data-i="' + i + '"><b>' + esc(x.name) + '</b><span>' + esc((x.address || '').slice(0, 70)) + '</span></li>'
         ).join('');
         list.querySelectorAll('li[data-i]').forEach((li) => li.addEventListener('click', () => {
           const x = arr[Number(li.dataset.i)];
-          setMarker(Number(x.lat), Number(x.lon), x.display_name.split(',')[0]);
+          setMarker(x.lat, x.lng, x.name);
           list.hidden = true;
         }));
       } catch (e) {
@@ -308,3 +320,4 @@
     ensureButton();
   };
 })();
+

@@ -88,3 +88,17 @@ node node_modules/wrangler/bin/wrangler.js deploy
 - 点「编辑」打开弹层，改时间、标题、类型、说明、票价等字段
 - 地点不用手填经纬度：「地图选点」打开地图，搜索地点或直接在地图上点一下即可
 - 地点搜索使用 OpenStreetMap Nominatim（公开接口，有频率限制，适合个人使用）
+
+## Android App
+
+ndroid/ 是 WebView 壳工程，可离线本地构建（不依赖 Gradle）：
+
+- shanxi-trip-assistant.apk 是已签名安装包（minSdk 26 / target 35，包名 com.shanxitrip.app）
+- 构建工具：Android SDK platform-35 + build-tools 34（aapt2 / d8 / zipalign / apksigner）
+- 功能：启动页 → WebView 加载站点；geo: 导航链接交给系统地图 App 选择；外链走浏览器；返回键先回退网页历史；加载失败显示重试页
+- 签名：elease.jks（密码 shanxi2027，仅演示用）
+
+## 地点搜索（高德）
+
+Worker 里 /api/place/search 与 /api/place/near 走高德 Web 服务 REST，
+Key 存在 Worker secret AMAP_KEY（.dev.vars 仅本地开发用，已在 .gitignore）。

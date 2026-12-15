@@ -4,3 +4,4 @@
 shots/
 export-template.cjs
 test-*.mjs
+.dev.vars
