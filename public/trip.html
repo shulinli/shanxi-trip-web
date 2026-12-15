@@ -27,6 +27,7 @@
     background:#fff;color:var(--ink2);font-size:12.5px;cursor:pointer;
   }
   .tripbar__btn:hover{border-color:var(--ink);}
+  body.readonly #tbRename,
   body.readonly #tableViewBtn,
   body.readonly #compactBtn{display:none}
   body.readonly .leg__more{display:none}
@@ -63,6 +64,7 @@
   <span class="tripbar__title" id="tbTitle">…</span>
   <span class="tripbar__role" id="tbRole"></span>
   <span class="tripbar__spacer"></span>
+  <button class="tripbar__btn" id="tbRename" type="button">改名</button>
   <button class="tripbar__btn" id="tbMembers" type="button">成员</button>
 </header>
 
@@ -384,12 +386,25 @@
     if (window.__role === 'viewer') document.body.classList.add('readonly');
 
     bindMembers();
+    const renameBtn = document.getElementById('tbRename');
+    if (renameBtn) {
+      if (window.__role === 'viewer') renameBtn.hidden = true;
+      renameBtn.addEventListener('click', async () => {
+        const next = prompt('行程名称', (window.TRIP && window.TRIP.meta && window.TRIP.meta.title) || title);
+        if (!next || !next.trim()) return;
+        window.TRIP.meta = window.TRIP.meta || {};
+        window.TRIP.meta.title = next.trim();
+        await window.__tripSave(window.TRIP);
+        setTimeout(() => location.reload(), 400);
+      });
+    }
     startApp();
   })();
 </script>
 
 </body>
 </html>
+
 
 
 
