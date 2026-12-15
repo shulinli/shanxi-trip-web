@@ -1,0 +1,20 @@
+﻿{
+    "name":  "shanxi-trip-web",
+    "private":  true,
+    "version":  "0.1.0",
+    "scripts":  {
+                    "dev":  "wrangler dev",
+                    "deploy":  "wrangler deploy",
+                    "db:local":  "wrangler d1 execute trip-db --local --file=schema.sql",
+                    "db:remote":  "wrangler d1 execute trip-db --remote --file=schema.sql"
+                },
+    "devDependencies":  {
+                            "wrangler":  "^4"
+                        },
+    "pnpm":  {
+                 "onlyBuiltDependencies":  [
+                                               "esbuild",
+                                               "workerd"
+                                           ]
+             }
+}

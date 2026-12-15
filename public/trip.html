@@ -1,0 +1,210 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f5efe4">
+<meta name="description" content="2026 元旦 · 晋北自驾：太原 → 大同，5 天 4 晚的行程、住宿、餐饮与路线地图。">
+<title>晋北 · 元旦自驾 | 太原 → 大同</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- ============ 头图 ============ -->
+<header class="hero">
+  <svg class="hero__pagoda" viewBox="0 0 120 210" fill="none" stroke="currentColor"
+       stroke-width="1.5" stroke-linejoin="round" aria-hidden="true">
+    <!-- 应县木塔 · 线描剪影 -->
+    <path d="M60 10v14"/>
+    <circle cx="60" cy="8" r="3"/>
+    <path d="M36 34Q60 25 84 34L80 41H40Z"/>
+    <path d="M44 41h32v14H44Z"/>
+    <path d="M29 60Q60 50 91 60L86 68H34Z"/>
+    <path d="M39 68h42v18H39Z"/>
+    <path d="M22 88Q60 77 98 88L92 97H28Z"/>
+    <path d="M34 97h52v21H34Z"/>
+    <path d="M15 118Q60 106 105 118L98 128H22Z"/>
+    <path d="M28 128h64v22H28Z"/>
+    <path d="M8 150Q60 138 112 150L104 160H16Z"/>
+    <path d="M22 160h76v26H22Z"/>
+    <path d="M10 186h100v8H10Z"/>
+    <path d="M16 194h88v6H16Z"/>
+    <!-- 塔身竖线 -->
+    <path d="M60 41v119M44 68v92M76 68v92M34 97v63M86 97v63M22 160v26M98 160v26"/>
+  </svg>
+
+  <div class="hero__inner">
+    <p class="hero__eyebrow">2026 → 2027 · 元旦</p>
+    <h1 class="hero__title" id="heroTitle">晋北 · 自驾</h1>
+    <p class="hero__sub" id="heroSub">太原 → 大同 → 太原</p>
+    <ul class="hero__meta" id="heroMeta"></ul>
+  </div>
+
+  <div class="hero__countdown" id="countdown"><b>—</b>天后出发</div>
+</header>
+
+<!-- ============ 吸顶工具栏 ============ -->
+<nav class="toolbar" id="toolbar" aria-label="行程导航">
+  <div class="toolbar__inner">
+    <div class="days" id="days" role="tablist" aria-label="按天筛选"></div>
+    <div class="filters" id="filters" aria-label="按类型筛选"></div>
+    <div class="tools">
+      <button class="tool-btn" id="compactBtn" type="button" title="精简 / 详细">精简</button>
+      <button class="tool-btn tool-btn--data" id="tableViewBtn" type="button" title="打开行程表格">表格</button>
+    </div>
+  </div>
+</nav>
+
+<!-- ============ 主体 ============ -->
+<main class="layout">
+  <section class="timeline" id="timeline" aria-label="日程安排"></section>
+
+  <aside class="mapPane" id="mapPane" aria-label="行程地图">
+    <div id="map" role="application" aria-label="地图"></div>
+
+    <div class="mapPane__head">
+      <span class="map-label" id="mapLabel">全程 · 点左侧卡片看位置</span>
+      <div class="map-tools">
+        <button class="map-tool" id="fitAll" title="回到全程" aria-label="回到全程">⤢</button>
+        <button class="map-tool" id="inkToggle" title="水墨滤镜" aria-label="水墨滤镜"
+                aria-pressed="false">墨</button>
+        <button class="map-tool" id="mapClose" title="收起地图" aria-label="收起地图">✕</button>
+      </div>
+    </div>
+
+    <div class="map-legend">
+      <div class="map-legend__row">
+        <span style="--c:#b23a2e"><i></i>景点</span>
+        <span style="--c:#c08a3e"><i></i>餐饮</span>
+        <span style="--c:#3d5a68"><i></i>住宿</span>
+        <span style="--c:#6b7f8c"><i></i>交通</span>
+      </div>
+      <div class="map-legend__row">
+        <span style="--c:#b23a2e"><i class="ln"></i>自驾</span>
+        <span style="--c:#3d5a68"><i class="ln ln--dash"></i>公交</span>
+        <span style="--c:#6f7f5c"><i class="ln ln--dot"></i>步行</span>
+        <span style="--c:#2f4b5e"><i class="ln ln--long"></i>铁路</span>
+      </div>
+    </div>
+
+    <div class="map-fallback">
+      <b>地图没加载出来</b>
+      <span>可能是 CDN 被拦了，或者网络不通。<br>行程内容不受影响，可以先看左边。</span>
+      <button id="mapRetry">重试</button>
+    </div>
+  </aside>
+</main>
+
+<div class="map-backdrop" id="backdrop"></div>
+
+<!-- ============ 地点详情 ============ -->
+<div class="detail" id="detail" role="dialog" aria-modal="true" aria-label="地点详情">
+  <div class="detail__backdrop" id="detailBackdrop"></div>
+  <div class="detail__panel" id="detailPanel">
+    <button class="detail__close" id="detailClose" aria-label="关闭详情">✕</button>
+    <div id="detailBody"></div>
+  </div>
+</div>
+
+<button class="map-fab" id="mapFab" aria-expanded="false" aria-controls="mapPane">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+    <path d="M9 3L3 5v16l6-2 6 2 6-2V3l-6 2-6-2z" stroke-linejoin="round"/>
+    <path d="M9 3v16M15 5v16"/>
+  </svg>
+  <span id="fabText">地图</span>
+</button>
+
+<!-- ============ 附加信息 ============ -->
+<section class="section" aria-label="预算、清单与提示">
+  <h2 class="section__title">出发前 <small>BUDGET · CHECKLIST · TIPS</small></h2>
+  <div class="panels">
+    <div class="panel">
+      <h3 class="day-head__title" style="font-size:16px;margin-bottom:12px">预算估算</h3>
+      <div id="budget"></div>
+    </div>
+    <div class="panel">
+      <h3 class="day-head__title" style="font-size:16px;margin-bottom:12px">行前清单</h3>
+      <div id="checklist"></div>
+    </div>
+    <div class="panel">
+      <h3 class="day-head__title" style="font-size:16px;margin-bottom:12px">冬季提示</h3>
+      <div id="tips"></div>
+    </div>
+  </div>
+</section>
+
+<footer class="footer">
+  <p>行程草案 · 数据在 <code>data/trip.data.js</code> 里改，页面自动更新</p>
+  <p style="margin-top:8px">
+    <button id="printBtn" style="text-decoration:underline;text-underline-offset:3px">打印 / 存 PDF</button>
+    · 底图 © 高德地图 · 坐标来自 OpenStreetMap
+  </p>
+</footer>
+
+<noscript>
+  <p style="padding:24px;text-align:center">这个页面需要 JavaScript 才能显示行程。</p>
+</noscript>
+
+<script>
+  /* 从接口取这份行程，再交给原有前端渲染 */
+  window.__tripId = new URLSearchParams(location.search).get('id') || '';
+  window.__savedVersion = 0;
+  window.__tripSave = async function (data) {
+    const res = await fetch('/api/trips/' + encodeURIComponent(window.__tripId), {
+      method: 'PUT',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ data: data, version: window.__savedVersion })
+    });
+    if (res.status === 401) { location.href = '/'; return; }
+    const out = await res.json().catch(() => ({}));
+    if (res.status === 409) { flash('对方刚改过，请刷新后再保存'); return; }
+    if (!res.ok) { flash(out.error || '保存失败'); return; }
+    window.__savedVersion = out.version || window.__savedVersion;
+    flash('已保存');
+  };
+  function flash(msg) {
+    let el = document.getElementById('saveToast');
+    if (!el) {
+      el = document.createElement('div');
+      el.id = 'saveToast';
+      el.style.cssText = 'position:fixed;left:50%;bottom:28px;transform:translateX(-50%);background:#1b1917;color:#f7f2e7;padding:8px 16px;border-radius:999px;font-size:12px;z-index:4000;opacity:0;transition:.2s;pointer-events:none';
+      document.body.appendChild(el);
+    }
+    el.textContent = msg;
+    el.style.opacity = '1';
+    clearTimeout(el._t);
+    el._t = setTimeout(() => { el.style.opacity = '0'; }, 1600);
+  }
+  (async function () {
+    try {
+      const me = await fetch('/api/auth/me');
+      if (!me.ok) { location.href = '/'; return; }
+      const res = await fetch('/api/trips/' + encodeURIComponent(window.__tripId));
+      if (!res.ok) { location.href = '/'; return; }
+      const out = await res.json();
+      window.__savedVersion = out.trip.version || 1;
+      window.TRIP = out.trip.data;
+      window.__tripTitle = out.trip.title;
+      delete window.__noTrip;
+      startApp();
+    } catch (e) {
+      console.error(e);
+      location.href = '/';
+    }
+  })();
+  function startApp() {
+    const s = document.createElement('script');
+    s.src = 'route.js';
+    s.onload = function () {
+      const m = document.createElement('script'); m.src = 'map.js'; m.onload = function () {
+        const a = document.createElement('script'); a.src = 'app.js'; a.onload = function () {
+          const t = document.createElement('script'); t.src = 'table.js'; document.body.appendChild(t);
+        }; document.body.appendChild(a);
+      }; document.body.appendChild(m);
+    };
+    document.body.appendChild(s);
+  }
+</script>
+</body>
+</html>
+
