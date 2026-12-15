@@ -134,7 +134,7 @@
     <div class="filters" id="filters" aria-label="按类型筛选"></div>
     <div class="tools">
       <button class="tool-btn" id="compactBtn" type="button" title="精简 / 详细">精简</button>
-      <button class="tool-btn tool-btn--data" id="tableViewBtn" type="button" title="打开行程表格">表格</button>
+      <button class="tool-btn tool-btn--data" id="tableViewBtn" type="button" title="编辑行程">编辑</button>
     </div>
   </div>
 </nav>
@@ -354,7 +354,7 @@
     s.onload = function () {
       const m = document.createElement('script'); m.src = 'map.js'; m.onload = function () {
         const a = document.createElement('script'); a.src = 'app.js'; a.onload = function () {
-          const t = document.createElement('script'); t.src = 'table.js'; document.body.appendChild(t);
+          const t = document.createElement('script'); t.src = 'editor.js'; document.body.appendChild(t);
         }; document.body.appendChild(a);
       }; document.body.appendChild(m);
     };
@@ -404,6 +404,7 @@
 
 </body>
 </html>
+
 
 
 

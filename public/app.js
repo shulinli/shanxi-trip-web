@@ -386,6 +386,8 @@
         '</section>'
       );
     }).join('');
+
+    if (typeof window.__afterRender === 'function') window.__afterRender();
   }
 
   function renderBudget() {
@@ -1363,6 +1365,7 @@
     boot();
   }
 })();
+
 
 
 
